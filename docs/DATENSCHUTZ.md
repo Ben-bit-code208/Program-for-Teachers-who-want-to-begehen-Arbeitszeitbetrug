@@ -37,15 +37,30 @@ personenbezogenen Daten angereichert werden.
 
 ## 4. KI-Funktion
 
-Der Hausaufgaben-Generator schickt den Prompt an einen konfigurierten
-KI-Anbieter. Dabei gilt:
+Der Hausaufgaben-Generator kann drei Wege nutzen:
+
+| Modus | Datenfluss | Key nötig? |
+|---|---|---|
+| `--provider public` | Prompt geht an Pollinations (externer Dienst) | nein |
+| `--provider ollama` | Prompt bleibt auf dem eigenen Rechner | nein |
+| `--provider openai` | Prompt geht an den konfigurierten API-Anbieter | ja |
+
+Dabei gilt:
 
 - Keine Namen, Noten, Diagnosen oder andere personenbezogene Daten in
-  den Prompt schreiben.
+  den Prompt schreiben – auch nicht bei `ollama`.
+- `--provider public` ist ein externer Dienst. Der Anbieter kann Prompts
+  verarbeiten und speichern. Für sensible Inhalte oder echte Klassen-
+  daten nicht verwenden.
+- `--provider ollama` ist die datenschutzfreundlichste Variante, weil
+  das Modell lokal läuft.
 - Der API-Key wird nur aus der Umgebung gelesen (`AI_API_KEY`) und nicht
   im Repository gespeichert.
 - Die Bedingungen und die Datenverarbeitung des jeweiligen Anbieters
   beachten.
+- Das öffentliche Free-Modell ist rate-limitiert (ca. 1 Anfrage pro
+  45 Sekunden pro IP). Das ist kein Sicherheitsmerkmal, sondern eine
+  Begrenzung des Anbieters.
 - Ergebnisse fachlich prüfen; KI kann Fehler machen.
 
 ## 5. Schulrecht und Einwilligung

@@ -15,7 +15,10 @@ from .homework import (
     HomeworkCoach,
     HomeworkError,
     HomeworkRequest,
+    OllamaProvider,
     OpenAICompatibleProvider,
+    PublicFreeProvider,
+    ollama_available,
 )
 from .monitor import NoiseMonitor, NoiseState
 from .seating import SeatingError, SeatingPlan
@@ -230,12 +233,21 @@ def cmd_homework(args: argparse.Namespace) -> int:
 
         if args.provider == "stub":
             coach = HomeworkCoach()
+        elif args.provider == "public":
+            coach = HomeworkCoach(PublicFreeProvider())
+        elif args.provider == "ollama":
+            if not ollama_available():
+                raise HomeworkError(
+                    "Ollama ist nicht erreichbar. Starte Ollama und lade "
+                    "ein Modell, z. B.: ollama pull llama3.2"
+                )
+            coach = HomeworkCoach(OllamaProvider())
         elif args.provider == "openai":
             api_key = os.environ.get("AI_API_KEY", "").strip()
             if not api_key:
                 raise HomeworkError(
                     "AI_API_KEY ist nicht gesetzt. "
-                    "Nutze --provider stub für einen Offline-Test."
+                    "Nutze --provider public oder --provider ollama."
                 )
             coach = HomeworkCoach(
                 OpenAICompatibleProvider(
@@ -248,6 +260,14 @@ def cmd_homework(args: argparse.Namespace) -> int:
             )
         else:
             coach = HomeworkCoach.from_env()
+
+        if coach.provider_name == "public":
+            print(
+                "ℹ️  Öffentliches Free-Modell (Pollinations, ca. 1 Anfrage "
+                "pro 45 s). Der Prompt geht an einen externen Dienst – "
+                "keine personenbezogenen Daten eingeben.",
+                file=sys.stderr,
+            )
 
         print(coach.generate(request))
         return 0
@@ -282,8 +302,13 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
     if os.environ.get("AI_API_KEY"):
         print("KI-Anbieter: AI_API_KEY gesetzt")
+    elif ollama_available():
+        print("KI-Anbieter: Ollama lokal erreichbar")
     else:
-        print("KI-Anbieter: nicht konfiguriert (Stub aktiv)")
+        print(
+            "KI-Anbieter: öffentliches Free-Modell (Pollinations, ohne Key, "
+            "ca. 1 Anfrage/45 s)"
+        )
     return 0
 
 
@@ -457,8 +482,9 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[common],
         help="KI-Hausaufgaben/Arbeitsblätter erzeugen",
         description=(
-            "Erzeugt Aufgaben, Hinweise oder Quizze. Ohne AI_API_KEY "
-            "wird nur ein Stub ausgegeben."
+            "Erzeugt Aufgaben, Hinweise oder Quizze. Ohne API-Key wird "
+            "standardmäßig ein öffentliches Free-Modell genutzt; mit "
+            "--provider ollama läuft es lokal."
         ),
     )
     homework.add_argument("--topic", required=True, help="Thema")
@@ -483,9 +509,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     homework.add_argument(
         "--provider",
-        choices=("auto", "stub", "openai"),
+        choices=("auto", "stub", "public", "ollama", "openai"),
         default="auto",
-        help="Anbieter (Default: auto)",
+        help=(
+            "Anbieter (Default: auto → Ollama, sonst öffentliches "
+            "Free-Modell)"
+        ),
     )
     homework.set_defaults(func=cmd_homework)
 
