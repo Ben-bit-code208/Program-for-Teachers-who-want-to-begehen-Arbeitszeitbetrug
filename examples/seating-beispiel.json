@@ -1,0 +1,14 @@
+{
+  "name": "beispiel",
+  "rows": 4,
+  "cols": 6,
+  "seats": {
+    "0,0": "Anna",
+    "0,1": "Ben",
+    "0,2": "Clara",
+    "1,0": "David",
+    "1,1": "Emma",
+    "2,2": "Fatima",
+    "3,5": "Georg"
+  }
+}

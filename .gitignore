@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Lokale Daten (Sitzpläne, Statistiken)
+data/
+
+# Keine Audioaufnahmen im Repo
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
