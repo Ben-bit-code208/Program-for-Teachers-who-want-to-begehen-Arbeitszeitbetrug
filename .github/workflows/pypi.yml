@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - "v*"
-  worklflow_dispatch:
+  worklflow_dispatch:,
 
 permissions:
   id-token: write
